@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-incident_commander}
+      POSTGRES_USER: ${POSTGRES_USER:-incident_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local}
+    ports: ["5432:5432"]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  orders:
+    build: .
+    command: uvicorn app.services.orders.main:app --host 0.0.0.0 --port 8001
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL:-http://payments:8002}
+      INVENTORY_SERVICE_URL: ${INVENTORY_SERVICE_URL:-http://inventory:8003}
+      PAYMENT_TIMEOUT_SECONDS: ${PAYMENT_TIMEOUT_SECONDS:-3}
+      INVENTORY_TIMEOUT_SECONDS: ${INVENTORY_TIMEOUT_SECONDS:-3}
+    ports: ["8001:8001"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  payments:
+    build: .
+    command: uvicorn app.services.payments.main:app --host 0.0.0.0 --port 8002
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    ports: ["8002:8002"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  inventory:
+    build: .
+    command: uvicorn app.services.inventory.main:app --host 0.0.0.0 --port 8003
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    ports: ["8003:8003"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports: ["9090:9090"]
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on: [orders, payments, inventory]
+
+volumes:
+  postgres_data:

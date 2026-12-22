@@ -1,0 +1,22 @@
+{
+  "scenario_id": "orders_dependency_timeout",
+  "description": "Placeholder for dynamic Orders dependency timeout degradation.",
+  "target_service": "orders",
+  "injection": {
+    "mode": "configuration_degradation",
+    "delay_seconds": 0,
+    "error_rate": 0,
+    "timeout_seconds": 0.2
+  },
+  "trigger_request": {
+    "method": "POST",
+    "path": "/orders",
+    "body": {
+      "customer_id": "CUS-001",
+      "sku": "LAPTOP-001",
+      "quantity": 1,
+      "amount": 1200.0
+    }
+  },
+  "expected_root_cause": "Orders dependency timeout configuration is degraded."
+}

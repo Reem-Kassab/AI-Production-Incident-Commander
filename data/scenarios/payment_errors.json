@@ -1,0 +1,21 @@
+{
+  "scenario_id": "payment_errors",
+  "description": "Payment API returns HTTP 503 for payment attempts.",
+  "target_service": "payments",
+  "injection": {
+    "mode": "error_rate",
+    "delay_seconds": 0,
+    "error_rate": 1
+  },
+  "trigger_request": {
+    "method": "POST",
+    "path": "/orders",
+    "body": {
+      "customer_id": "CUS-001",
+      "sku": "LAPTOP-001",
+      "quantity": 1,
+      "amount": 1200.0
+    }
+  },
+  "expected_root_cause": "Payment service is returning HTTP 503."
+}

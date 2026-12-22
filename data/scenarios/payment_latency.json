@@ -1,0 +1,21 @@
+{
+  "scenario_id": "payment_latency",
+  "description": "Payment API becomes slow, increasing end-to-end order latency.",
+  "target_service": "payments",
+  "injection": {
+    "mode": "latency",
+    "delay_seconds": 4,
+    "error_rate": 0
+  },
+  "trigger_request": {
+    "method": "POST",
+    "path": "/orders",
+    "body": {
+      "customer_id": "CUS-001",
+      "sku": "LAPTOP-001",
+      "quantity": 1,
+      "amount": 1200.0
+    }
+  },
+  "expected_root_cause": "Payment service latency exceeds the Orders dependency timeout."
+}

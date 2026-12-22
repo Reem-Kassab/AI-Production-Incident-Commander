@@ -1,0 +1,5 @@
+[
+  {"sku":"LAPTOP-001","name":"Business Laptop","unit_price":1200.0,"stock_quantity":50},
+  {"sku":"PHONE-001","name":"Smartphone","unit_price":899.0,"stock_quantity":100},
+  {"sku":"MONITOR-001","name":"27-inch Monitor","unit_price":320.0,"stock_quantity":35}
+]

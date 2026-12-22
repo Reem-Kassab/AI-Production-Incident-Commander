@@ -1,0 +1,6 @@
+[
+  {"customer_id":"CUS-001","name":"Amina Hassan","segment":"premium"},
+  {"customer_id":"CUS-002","name":"Omar Ali","segment":"standard"},
+  {"customer_id":"CUS-003","name":"Laila Samir","segment":"standard"},
+  {"customer_id":"CUS-004","name":"Youssef Adel","segment":"premium"}
+]
